@@ -1,4 +1,4 @@
-// Home page only: smooth anchor scrolling, mobile menu close, analytics.
+// Home page only: smooth anchor scrolling and mobile menu close.
 (function ($) {
   var OFFSET = 60; // fixed navbar height
 
@@ -31,10 +31,3 @@
     }
   });
 })(jQuery);
-
-// Microsoft Clarity
-(function (c, l, a, r, i, t, y) {
-  c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); };
-  t = l.createElement(r); t.async = 1; t.src = 'https://www.clarity.ms/tag/' + i;
-  y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
-})(window, document, 'clarity', 'script', 'z2r9e98z54');
