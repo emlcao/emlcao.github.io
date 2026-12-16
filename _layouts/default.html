@@ -47,7 +47,7 @@
                     <li><a href="{{ '/' | relative_url }}#teaching">Teaching</a></li>
                     <li><a href="{{ '/' | relative_url }}#code">Code samples</a></li>
                     <li><a href="{{ '/' | relative_url }}#contact">Contact</a></li>
-                    <li><a href="{{ '/posts.html' | relative_url }}">Posts</a></li>
+                    <li{% if page.url == '/posts.html' or page.layout == 'post' %} class="active"{% endif %}><a href="{{ '/posts.html' | relative_url }}">Posts</a></li>
                 </ul>
                 <ul class="nav navbar-nav navbar-right hidden-xs">
                     <li>
@@ -63,6 +63,18 @@
     <div class="container page-content">
         {{ content }}
     </div>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p class="text-muted">
+                &copy; {{ site.time | date: "%Y" }} Linh Cao &middot;
+                <a href="https://github.com/emlcao">GitHub <span class="fa fa-github-square"></span> </a> &middot;
+                <a href="https://linkedin.com/in/emlcao">LinkedIn <span class="fa fa-linkedin-square"></span> </a> &middot;
+                <a href="mailto:linhctd8@gmail.com">Email <span class="fa fa-envelope-o"></span></a><br>
+                Last updated {{ site.time | date: "%B %d, %Y" }} &middot; Built with Jekyll and Bootstrap
+            </p>
+        </div>
+    </footer>
 
     <!-- jQuery MUST come before Bootstrap JS -->
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.1/jquery.min.js"></script>

@@ -1,0 +1,293 @@
+{% comment %}
+  Animated cute banner for each post. Save as _includes/post-banner.html
+
+  In your post layout:        {% include post-banner.html %}
+  In a loop (posts.html):     {% include post-banner.html post=post thumb=true %}
+    (thumb=true crops to the character and hides the text, for small thumbnails)
+
+  Optional front matter in any post:
+    banner_character: blob | cloud | cat | sprout | frog | ghost | tea | moon | spots
+        (if you leave it out, one is picked automatically from the title)
+    banner_color: pink | mint | lilac | yellow
+        (if you leave it out, each character uses its own default)
+    banner_bg: lilac | gradient | dots | grid | clouds | night | waves | none
+        (if you leave it out, each character uses its own default; none = transparent)
+    banner_text: "custom line under the title"   (default: the post date)
+{% endcomment %}
+{% assign pb_post = include.post | default: page %}
+{% assign pb_names = "blob,cloud,cat,sprout,frog,ghost,tea,moon,spots" | split: "," %}
+{% assign pb_i = pb_post.title | size | modulo: 9 %}
+{% assign pb_char = pb_post.banner_character | default: pb_names[pb_i] %}
+{% case pb_char %}
+  {% when 'cloud' %}{% assign pb_dc = 'lilac' %}{% assign pb_dbg = 'gradient' %}
+  {% when 'cat' %}{% assign pb_dc = 'yellow' %}{% assign pb_dbg = 'dots' %}
+  {% when 'sprout' %}{% assign pb_dc = 'mint' %}{% assign pb_dbg = 'clouds' %}
+  {% when 'frog' %}{% assign pb_dc = 'mint' %}{% assign pb_dbg = 'waves' %}
+  {% when 'ghost' %}{% assign pb_dc = 'lilac' %}{% assign pb_dbg = 'night' %}
+  {% when 'tea' %}{% assign pb_dc = 'pink' %}{% assign pb_dbg = 'grid' %}
+  {% when 'moon' %}{% assign pb_dc = 'yellow' %}{% assign pb_dbg = 'night' %}
+  {% when 'spots' %}{% assign pb_dc = 'pink' %}{% assign pb_dbg = 'grid' %}
+  {% else %}{% assign pb_dc = 'pink' %}{% assign pb_dbg = 'lilac' %}
+{% endcase %}
+{% assign pb_color = pb_post.banner_color | default: pb_dc %}
+{% case pb_color %}
+  {% when 'mint' %}{% assign pb_body = '#A8E6CF' %}{% assign pb_cheek = '#6FCFA8' %}{% assign pb_accent = '#FFB3C1' %}
+  {% when 'lilac' %}{% assign pb_body = '#C9B8FF' %}{% assign pb_cheek = '#A58FF0' %}{% assign pb_accent = '#FFD966' %}
+  {% when 'yellow' %}{% assign pb_body = '#FFD966' %}{% assign pb_cheek = '#FFB84D' %}{% assign pb_accent = '#C9B8FF' %}
+  {% else %}{% assign pb_body = '#FFB3C1' %}{% assign pb_cheek = '#FF8FA3' %}{% assign pb_accent = '#A8E6CF' %}
+{% endcase %}
+{% assign pb_bg = pb_post.banner_bg | default: pb_dbg %}
+{% case pb_bg %}
+  {% when 'night' %}{% assign pb_tc = '#F4F0FF' %}{% assign pb_sc = '#B8B0D9' %}{% assign pb_so = '1' %}
+  {% when 'none' %}{% assign pb_tc = 'currentColor' %}{% assign pb_sc = 'currentColor' %}{% assign pb_so = '.75' %}
+  {% else %}{% assign pb_tc = '#3B3355' %}{% assign pb_sc = '#7A7298' %}{% assign pb_so = '1' %}
+{% endcase %}
+{% if pb_post.banner_text %}{% assign pb_sub = pb_post.banner_text %}{% else %}{% assign pb_sub = pb_post.date | date: "%B %-d, %Y" %}{% endif %}
+
+{% if include.thumb %}
+<svg class="pb-root" xmlns="http://www.w3.org/2000/svg" viewBox="40 30 380 260" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%;display:block" role="img" aria-label="{{ pb_post.title | escape }}">
+{% else %}
+<svg class="pb-root" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 320" style="width:100%;height:auto;display:block" role="img" aria-label="{{ pb_post.title | escape }}">
+{% endif %}
+  <style>
+    .pb-zt { font: 800 24px ui-rounded, "SF Pro Rounded", "Nunito", "Varela Round", "Quicksand", "Trebuchet MS", sans-serif; }
+    .pb-copy { height: 100%; display: flex; flex-direction: column; justify-content: center; font-family: ui-rounded, "SF Pro Rounded", "Nunito", "Varela Round", "Quicksand", "Trebuchet MS", sans-serif; user-select: text; -webkit-user-select: text; cursor: text; }
+    .pb-h { font-weight: 800; font-size: 56px; line-height: 1.12; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+    .pb-p { font-weight: 600; font-size: 26px; line-height: 1.3; }
+    .pb-squig { display: block; margin: 10px 0 8px; overflow: visible; }
+    .pb-drift { animation: pb-drift 14s ease-in-out infinite alternate; }
+    @keyframes pb-drift { 0% { transform: translateX(0); } 100% { transform: translateX(-40px); } }
+    .pb-bounce { animation: pb-bounce 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+    @keyframes pb-bounce { 0%,100% { transform: translateY(0) scale(1.05,.95); } 50% { transform: translateY(-26px) scale(.97,1.03); } }
+    .pb-shadow { animation: pb-shadow 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    @keyframes pb-shadow { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.7); opacity: .6; } }
+    .pb-eye { animation: pb-blink 4.5s infinite; transform-box: fill-box; transform-origin: center; }
+    @keyframes pb-blink { 0%,91%,100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+    .pb-wave { animation: pb-wave 1.2s ease-in-out infinite; transform-origin: 298px 206px; }
+    @keyframes pb-wave { 0%,100% { transform: rotate(-26deg); } 50% { transform: rotate(10deg); } }
+    .pb-twinkle { animation: pb-twinkle 3s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    @keyframes pb-twinkle { 0%,100% { transform: scale(.6) rotate(0deg); opacity: .5; } 50% { transform: scale(1.1) rotate(20deg); opacity: 1; } }
+    .pb-float { animation: pb-float 5s ease-in-out infinite; }
+    @keyframes pb-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+    .pb-breathe { animation: pb-breathe 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+    @keyframes pb-breathe { 0%,100% { transform: scale(1,1); } 50% { transform: scale(1.02,1.05); } }
+    .pb-tail { animation: pb-tail 1.8s ease-in-out infinite; transform-origin: 284px 240px; }
+    @keyframes pb-tail { 0%,100% { transform: rotate(-10deg); } 50% { transform: rotate(14deg); } }
+    .pb-nod { animation: pb-nod 3.6s ease-in-out infinite; transform-origin: 230px 172px; }
+    @keyframes pb-nod { 0%,100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+    .pb-nod2 { animation: pb-nod2 3.2s ease-in-out infinite; transform-origin: 172px 205px; }
+    @keyframes pb-nod2 { 0%,100% { transform: rotate(-3deg); } 50% { transform: rotate(4deg); } }
+    .pb-tail2 { animation: pb-tail2 2.2s ease-in-out infinite; transform-origin: 322px 176px; }
+    @keyframes pb-tail2 { 0%,100% { transform: rotate(-6deg); } 50% { transform: rotate(8deg); } }
+    .pb-z { opacity: 0; animation: pb-z 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    @keyframes pb-z { 0% { opacity: 0; transform: translate(0,10px); } 40% { opacity: 1; } 100% { opacity: 0; transform: translate(8px,-14px); } }
+    .pb-sway { animation: pb-sway 3s ease-in-out infinite; transform-origin: 230px 200px; }
+    @keyframes pb-sway { 0%,100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+    .pb-pop { animation: pb-pop 6s ease-in-out infinite; transform-origin: 232px 128px; }
+    @keyframes pb-pop { 0%,12% { transform: scale(0); } 30% { transform: scale(1.15); } 40%,90% { transform: scale(1); } 100% { transform: scale(0); } }
+    .pb-ripple { opacity: 0; animation: pb-ripple 3s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+    @keyframes pb-ripple { 0% { transform: scale(.7); opacity: .8; } 100% { transform: scale(1.2); opacity: 0; } }
+    .pb-steam { opacity: 0; animation: pb-steam 2.8s ease-in-out infinite; }
+    @keyframes pb-steam { 0% { opacity: 0; transform: translateY(10px); } 50% { opacity: .9; } 100% { opacity: 0; transform: translateY(-16px); } }
+    .pb-teabag { animation: pb-teabag 2s ease-in-out infinite; transform-origin: 244px 160px; }
+    @keyframes pb-teabag { 0%,100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
+    .pb-rock { animation: pb-rock 4s ease-in-out infinite; transform-origin: 230px 170px; }
+    @keyframes pb-rock { 0%,100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+    .pb-squiggle { stroke-dasharray: 420; stroke-dashoffset: 420; animation: pb-draw 1.6s .4s ease-out forwards; }
+    @keyframes pb-draw { to { stroke-dashoffset: 0; } }
+    @media (prefers-reduced-motion: reduce) {
+      .pb-root * { animation: none !important; }
+      .pb-root .pb-squiggle { stroke-dashoffset: 0; }
+      .pb-root .pb-z, .pb-root .pb-steam { opacity: .7; }
+      .pb-root .pb-ripple { opacity: .5; }
+    }
+  </style>
+  <defs><clipPath id="pb-clip"><rect width="1280" height="320" rx="28"/></clipPath></defs>
+  <g clip-path="url(#pb-clip)">
+  {% case pb_bg %}
+    {% when 'gradient' %}<defs><linearGradient id="pb-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE3EA"/><stop offset=".5" stop-color="#E9E4FF"/><stop offset="1" stop-color="#DDF5EA"/></linearGradient></defs><rect width="1280" height="320" fill="url(#pb-grad)"/>
+    {% when 'dots' %}<defs><pattern id="pb-dots" width="44" height="44" patternUnits="userSpaceOnUse"><circle cx="11" cy="11" r="4" fill="#FFD3DE"/><circle cx="33" cy="33" r="4" fill="#FFD3DE"/></pattern></defs><rect width="1280" height="320" fill="#FFF1F4"/><rect width="1280" height="320" fill="url(#pb-dots)"/>
+    {% when 'grid' %}<defs><pattern id="pb-gridp" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0 H0 V32" fill="none" stroke="#DCE0F7" stroke-width="1.5"/></pattern></defs><rect width="1280" height="320" fill="#F4F6FF"/><rect width="1280" height="320" fill="url(#pb-gridp)"/>
+    {% when 'clouds' %}<defs><linearGradient id="pb-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D6EBFF"/><stop offset="1" stop-color="#F3F9FF"/></linearGradient></defs><rect width="1280" height="320" fill="url(#pb-sky)"/><g class="pb-drift" fill="#fff" opacity=".95"><rect x="640" y="56" width="110" height="30" rx="15"/><circle cx="672" cy="58" r="18"/><circle cx="705" cy="48" r="24"/><circle cx="735" cy="62" r="14"/></g><g class="pb-drift" style="animation-duration:18s" fill="#fff" opacity=".95"><rect x="1060" y="206" width="130" height="34" rx="17"/><circle cx="1095" cy="206" r="22"/><circle cx="1135" cy="196" r="28"/><circle cx="1170" cy="212" r="16"/></g>
+    {% when 'night' %}<defs><linearGradient id="pb-night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1E1B3A"/><stop offset="1" stop-color="#2E2955"/></linearGradient></defs><rect width="1280" height="320" fill="url(#pb-night)"/><circle class="pb-twinkle" cx="600" cy="50" r="3" fill="#fff"/><circle class="pb-twinkle" style="animation-delay:-1s" cx="760" cy="288" r="2.5" fill="#fff"/><circle class="pb-twinkle" style="animation-delay:-2s" cx="980" cy="40" r="3" fill="#fff"/><circle class="pb-twinkle" style="animation-delay:-.5s" cx="1210" cy="290" r="2.5" fill="#fff"/><circle class="pb-twinkle" style="animation-delay:-1.5s" cx="540" cy="272" r="2.5" fill="#fff"/><circle class="pb-twinkle" style="animation-delay:-2.5s" cx="1235" cy="120" r="3" fill="#fff"/><circle class="pb-twinkle" style="animation-delay:-.8s" cx="330" cy="40" r="2" fill="#fff"/><circle class="pb-twinkle" style="animation-delay:-1.8s" cx="60" cy="150" r="2" fill="#fff"/>
+    {% when 'waves' %}<rect width="1280" height="320" fill="#EEF0FF"/><path class="pb-drift" style="animation-duration:9s" d="M-40 250 Q80 222 200 250 T440 250 T680 250 T920 250 T1160 250 T1400 250 V330 H-40 Z" fill="{{ pb_accent }}" opacity=".35"/><path class="pb-drift" style="animation-duration:12s;animation-direction:alternate-reverse" d="M-40 282 Q80 256 200 282 T440 282 T680 282 T920 282 T1160 282 T1400 282 V330 H-40 Z" fill="{{ pb_body }}" opacity=".35"/>
+    {% when 'none' %}
+    {% else %}<rect width="1280" height="320" fill="#EEF0FF"/>
+  {% endcase %}
+  </g>
+
+  <path class="pb-twinkle" d="M120 70 l6 16 16 6 -16 6 -6 16 -6 -16 -16 -6 16 -6z" fill="#FFD966"/>
+  <path class="pb-twinkle" style="animation-delay:-1s" d="M1170 70 l7 18 18 7 -18 7 -7 18 -7 -18 -18 -7 18 -7z" fill="#FFD966"/>
+  <path class="pb-twinkle" style="animation-delay:-2s" d="M1130 245 l5 13 13 5 -13 5 -5 13 -5 -13 -13 -5 13 -5z" fill="{{ pb_accent }}"/>
+  <path class="pb-twinkle" style="animation-delay:-1.5s" d="M385 60 l5 13 13 5 -13 5 -5 13 -5 -13 -13 -5 13 -5z" fill="#C9B8FF"/>
+  <circle class="pb-float" cx="80" cy="220" r="9" fill="{{ pb_accent }}"/>
+  <circle class="pb-float" style="animation-delay:-2s" cx="1215" cy="160" r="7" fill="{{ pb_body }}"/>
+  <circle class="pb-float" style="animation-delay:-3s" cx="400" cy="270" r="6" fill="#FFD966"/>
+
+  {% case pb_char %}
+    {% when 'cloud' %}<ellipse class="pb-shadow" style="animation-duration:3.5s" cx="230" cy="268" rx="84" ry="10" fill="rgba(59,51,85,.14)"/>
+    {% when 'cat' %}<ellipse cx="230" cy="261" rx="92" ry="9" fill="rgba(59,51,85,.14)"/>
+    {% when 'sprout' %}<ellipse cx="230" cy="260" rx="70" ry="8" fill="rgba(59,51,85,.14)"/>
+    {% when 'frog' %}
+    {% when 'ghost' %}<ellipse class="pb-shadow" style="animation-duration:3s" cx="230" cy="268" rx="84" ry="10" fill="rgba(59,51,85,.14)"/>
+    {% when 'tea' %}
+    {% when 'moon' %}
+    {% when 'spots' %}<ellipse cx="232" cy="261" rx="104" ry="9" fill="rgba(59,51,85,.14)"/>
+    {% else %}<ellipse class="pb-shadow" cx="230" cy="268" rx="84" ry="10" fill="rgba(59,51,85,.14)"/>
+  {% endcase %}
+
+  {% case pb_char %}
+    {% when 'cloud' %}
+  <g class="pb-float" style="animation-duration:3.5s">
+    <rect x="168" y="196" width="144" height="54" rx="27" fill="{{ pb_body }}"/>
+    <circle cx="205" cy="192" r="36" fill="{{ pb_body }}"/>
+    <circle cx="248" cy="172" r="50" fill="{{ pb_body }}"/>
+    <circle cx="288" cy="198" r="34" fill="{{ pb_body }}"/>
+    <circle cx="196" cy="224" r="9" fill="{{ pb_cheek }}" opacity=".55"/>
+    <circle cx="274" cy="224" r="9" fill="{{ pb_cheek }}" opacity=".55"/>
+    <path d="M202 206 Q212 215 222 206" fill="none" stroke="#3B3355" stroke-width="4" stroke-linecap="round"/>
+    <path d="M248 206 Q258 215 268 206" fill="none" stroke="#3B3355" stroke-width="4" stroke-linecap="round"/>
+    <ellipse cx="235" cy="226" rx="5" ry="6" fill="#3B3355" opacity=".85"/>
+  </g>
+  <text class="pb-z pb-zt" fill="{{ pb_tc }}" x="318" y="130" style="font-size:28px">z</text>
+  <text class="pb-z pb-zt" fill="{{ pb_tc }}" x="342" y="102" style="font-size:22px;animation-delay:.8s">z</text>
+  <text class="pb-z pb-zt" fill="{{ pb_tc }}" x="362" y="78" style="font-size:17px;animation-delay:1.6s">z</text>
+    {% when 'cat' %}
+  <g class="pb-tail"><path d="M284 246 C340 256 356 214 334 194" fill="none" stroke="{{ pb_body }}" stroke-width="18" stroke-linecap="round"/></g>
+  <path d="M158 252 Q150 200 178 168 Q230 140 282 168 Q310 200 302 252 Q300 258 292 258 L168 258 Q160 258 158 252 Z" fill="{{ pb_body }}"/>
+  <rect x="204" y="192" width="20" height="66" rx="10" fill="{{ pb_body }}" stroke="{{ pb_cheek }}" stroke-width="3" stroke-opacity=".6"/>
+  <rect x="236" y="192" width="20" height="66" rx="10" fill="{{ pb_body }}" stroke="{{ pb_cheek }}" stroke-width="3" stroke-opacity=".6"/>
+  <g class="pb-nod">
+    <path d="M188 106 L188 58 L226 84 Z" fill="{{ pb_body }}" stroke="{{ pb_body }}" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M272 106 L272 58 L234 84 Z" fill="{{ pb_body }}" stroke="{{ pb_body }}" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M197 92 L197 72 L214 85 Z" fill="{{ pb_cheek }}" opacity=".7"/>
+    <path d="M263 92 L263 72 L246 85 Z" fill="{{ pb_cheek }}" opacity=".7"/>
+    <circle cx="230" cy="128" r="48" fill="{{ pb_body }}"/>
+    <circle cx="200" cy="146" r="9" fill="{{ pb_cheek }}" opacity=".55"/>
+    <circle cx="260" cy="146" r="9" fill="{{ pb_cheek }}" opacity=".55"/>
+    <g class="pb-eye"><ellipse cx="210" cy="126" rx="7" ry="10" fill="#3B3355"/><circle cx="213" cy="121" r="3" fill="#fff"/></g><g class="pb-eye"><ellipse cx="250" cy="126" rx="7" ry="10" fill="#3B3355"/><circle cx="253" cy="121" r="3" fill="#fff"/></g>
+    <ellipse cx="230" cy="140" rx="5" ry="3.5" fill="{{ pb_cheek }}"/>
+    <path d="M221 149 Q225.5 155 230 149 Q234.5 155 239 149" fill="none" stroke="#3B3355" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M186 140 L160 134 M186 148 L162 152 M274 140 L300 134 M274 148 L298 152" stroke="#3B3355" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <path d="M198 170 Q230 188 262 170" fill="none" stroke="{{ pb_accent }}" stroke-width="9" stroke-linecap="round"/>
+  <circle cx="230" cy="184" r="6" fill="#FFD966"/>
+    {% when 'sprout' %}
+  <g class="pb-sway">
+    <path d="M230 200 C230 170 228 150 232 124" fill="none" stroke="{{ pb_cheek }}" stroke-width="7" stroke-linecap="round"/>
+    <ellipse cx="206" cy="150" rx="30" ry="14" transform="rotate(28 206 150)" fill="{{ pb_body }}"/>
+    <g class="pb-pop"><ellipse cx="258" cy="112" rx="30" ry="14" transform="rotate(-28 258 112)" fill="{{ pb_body }}"/></g>
+  </g>
+  <path d="M192 214 L268 214 L260 256 L200 256 Z" fill="{{ pb_accent }}"/>
+  <rect x="182" y="198" width="96" height="18" rx="9" fill="{{ pb_accent }}"/>
+  <circle cx="200" cy="242" r="6" fill="#FF8FA3" opacity=".5"/>
+  <circle cx="260" cy="242" r="6" fill="#FF8FA3" opacity=".5"/>
+  <g class="pb-eye"><ellipse cx="214" cy="232" rx="4.5" ry="6.5" fill="#3B3355"/></g><g class="pb-eye"><ellipse cx="246" cy="232" rx="4.5" ry="6.5" fill="#3B3355"/></g>
+  <path d="M224 241 Q230 247 236 241" fill="none" stroke="#3B3355" stroke-width="3" stroke-linecap="round"/>
+    {% when 'frog' %}
+  <ellipse cx="230" cy="252" rx="102" ry="15" fill="{{ pb_cheek }}"/>
+  <ellipse class="pb-ripple" cx="230" cy="256" rx="112" ry="15" fill="none" stroke="{{ pb_accent }}" stroke-width="3"/>
+  <ellipse class="pb-ripple" style="animation-delay:1.5s" cx="230" cy="256" rx="112" ry="15" fill="none" stroke="{{ pb_accent }}" stroke-width="3"/>
+  <g class="pb-bounce">
+    <ellipse cx="230" cy="208" rx="64" ry="46" fill="{{ pb_body }}"/>
+    <circle cx="196" cy="158" r="22" fill="{{ pb_body }}"/>
+    <circle cx="264" cy="158" r="22" fill="{{ pb_body }}"/>
+    <circle cx="196" cy="156" r="14" fill="#fff"/>
+    <circle cx="264" cy="156" r="14" fill="#fff"/>
+    <circle class="pb-eye" cx="198" cy="158" r="7" fill="#3B3355"/>
+    <circle class="pb-eye" cx="266" cy="158" r="7" fill="#3B3355"/>
+    <circle cx="186" cy="224" r="10" fill="{{ pb_cheek }}" opacity=".55"/>
+    <circle cx="274" cy="224" r="10" fill="{{ pb_cheek }}" opacity=".55"/>
+    <path d="M190 208 Q230 240 270 208" fill="none" stroke="#3B3355" stroke-width="4" stroke-linecap="round"/>
+  </g>
+    {% when 'ghost' %}
+  <g class="pb-float" style="animation-duration:3s">
+    <ellipse cx="156" cy="196" rx="13" ry="20" transform="rotate(20 156 196)" fill="{{ pb_body }}"/>
+    <ellipse cx="304" cy="196" rx="13" ry="20" transform="rotate(-20 304 196)" fill="{{ pb_body }}"/>
+    <path d="M160 250 L160 150 C160 108 192 84 230 84 C268 84 300 108 300 150 L300 250 Q285 238 270 250 Q255 262 240 250 Q225 238 210 250 Q195 262 180 250 Q170 242 160 250 Z" fill="{{ pb_body }}"/>
+    <circle cx="182" cy="184" r="11" fill="{{ pb_cheek }}" opacity=".55"/>
+    <circle cx="278" cy="184" r="11" fill="{{ pb_cheek }}" opacity=".55"/>
+    <g class="pb-eye"><ellipse cx="200" cy="160" rx="8" ry="12" fill="#3B3355"/><circle cx="203" cy="155" r="3" fill="#fff"/></g><g class="pb-eye"><ellipse cx="260" cy="160" rx="8" ry="12" fill="#3B3355"/><circle cx="263" cy="155" r="3" fill="#fff"/></g>
+    <ellipse cx="230" cy="190" rx="7" ry="9" fill="#3B3355"/>
+  </g>
+    {% when 'tea' %}
+  <ellipse cx="230" cy="259" rx="92" ry="9" fill="{{ pb_accent }}"/>
+  <path d="M210 140 q-10 -12 0 -24 t0 -24" class="pb-steam" fill="none" stroke="#B8B0D9" stroke-width="6" stroke-linecap="round"/>
+  <path d="M232 140 q-10 -12 0 -24 t0 -24" class="pb-steam" style="animation-delay:.9s" fill="none" stroke="#B8B0D9" stroke-width="6" stroke-linecap="round"/>
+  <path d="M254 140 q-10 -12 0 -24 t0 -24" class="pb-steam" style="animation-delay:1.8s" fill="none" stroke="#B8B0D9" stroke-width="6" stroke-linecap="round"/>
+  <g class="pb-breathe">
+    <path d="M288 176 Q334 172 324 204 Q316 232 280 226" fill="none" stroke="{{ pb_body }}" stroke-width="14" stroke-linecap="round"/>
+    <path d="M170 160 L290 160 L282 235 Q280 256 258 256 L202 256 Q180 256 178 235 Z" fill="{{ pb_body }}"/>
+    <ellipse cx="230" cy="160" rx="60" ry="9" fill="{{ pb_cheek }}"/>
+    <g class="pb-teabag"><path d="M244 160 Q252 140 266 146" fill="none" stroke="#3B3355" stroke-width="2.5" stroke-linecap="round"/><rect x="262" y="143" width="15" height="13" rx="3" fill="{{ pb_accent }}"/></g>
+    <circle cx="190" cy="220" r="10" fill="{{ pb_cheek }}" opacity=".55"/>
+    <circle cx="270" cy="220" r="10" fill="{{ pb_cheek }}" opacity=".55"/>
+    <g class="pb-eye"><ellipse cx="206" cy="200" rx="6.5" ry="9" fill="#3B3355"/><circle cx="209" cy="195" r="3" fill="#fff"/></g><g class="pb-eye"><ellipse cx="254" cy="200" rx="6.5" ry="9" fill="#3B3355"/><circle cx="257" cy="195" r="3" fill="#fff"/></g>
+    <path d="M222 214 Q230 224 238 214" fill="none" stroke="#3B3355" stroke-width="4" stroke-linecap="round"/>
+  </g>
+    {% when 'moon' %}
+  <path class="pb-twinkle" d="M300 98 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4z" fill="#FFD966"/>
+  <path class="pb-twinkle" style="animation-delay:-1s" d="M326 160 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z" fill="#FFD966"/>
+  <path class="pb-twinkle" style="animation-delay:-2s" d="M298 226 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4z" fill="#FFD966"/>
+  <g class="pb-rock">
+    <path d="M262 92.3 A84 84 0 1 0 262 247.7 A90 90 0 0 1 262 92.3 Z" fill="{{ pb_body }}"/>
+    <circle cx="168" cy="184" r="10" fill="{{ pb_cheek }}" opacity=".55"/>
+    <path d="M170 158 Q180 167 190 158" fill="none" stroke="#3B3355" stroke-width="4" stroke-linecap="round"/>
+    <path d="M178 198 Q188 207 198 197" fill="none" stroke="#3B3355" stroke-width="4" stroke-linecap="round"/>
+  </g>
+    {% when 'spots' %}
+  <g transform="translate(8.2 27.4) scale(.88)"><g class="pb-tail2">
+    <path d="M322 176 C350 158 366 162 378 182 C386 196 398 204 408 192" fill="none" stroke="#3B3355" stroke-width="15" stroke-linecap="round"/>
+    <path d="M322 176 C350 158 366 162 378 182 C386 196 398 204 408 192" fill="none" stroke="#FFF8EE" stroke-width="7" stroke-linecap="round"/>
+  </g>
+  <g fill="#FFF8EE" stroke="#3B3355" stroke-width="4" stroke-linejoin="round">
+    <rect x="196" y="206" width="15" height="52" rx="7.5"/>
+    <rect x="214" y="206" width="15" height="52" rx="7.5"/>
+    <rect x="286" y="206" width="15" height="52" rx="7.5"/>
+    <rect x="304" y="206" width="15" height="52" rx="7.5"/>
+    <ellipse cx="245" cy="185" rx="80" ry="48"/>
+  </g>
+  <g fill="#3B3355">
+    <ellipse cx="222" cy="162" rx="17" ry="13" transform="rotate(-15 222 162)"/>
+    <ellipse cx="268" cy="206" rx="19" ry="16"/>
+    <ellipse cx="270" cy="147" rx="15" ry="6" transform="rotate(8 270 147)"/>
+    <ellipse cx="304" cy="202" rx="9" ry="12" transform="rotate(-10 304 202)"/>
+  </g>
+  <g class="pb-nod2">
+    <g fill="#FFF8EE" stroke="#3B3355" stroke-width="4" stroke-linejoin="round">
+      <path d="M121 156 L118 110 L152 137 Z"/>
+      <path d="M148 137 L182 108 L180 153 Z"/>
+      <circle cx="150" cy="178" r="40"/>
+    </g>
+    <path d="M126 144 L125 126 L139 137 Z" fill="{{ pb_body }}"/>
+    <path d="M158 137 L172 125 L171 143 Z" fill="{{ pb_body }}"/>
+    <circle cx="126" cy="192" r="7" fill="{{ pb_cheek }}" opacity=".5"/>
+    <circle cx="174" cy="192" r="7" fill="{{ pb_cheek }}" opacity=".5"/>
+    <g class="pb-eye"><ellipse cx="136" cy="176" rx="5" ry="7.5" fill="#3B3355"/><circle cx="139" cy="171" r="3" fill="#fff"/></g><g class="pb-eye"><ellipse cx="164" cy="176" rx="5" ry="7.5" fill="#3B3355"/><circle cx="167" cy="171" r="3" fill="#fff"/></g>
+    <path d="M129 164 Q136 158 143 163 M157 163 Q164 158 171 164" fill="none" stroke="#3B3355" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="150" cy="188" r="2.5" fill="#3B3355"/>
+    <path d="M141 195 Q145.5 201 150 195 Q154.5 201 159 195" fill="none" stroke="#3B3355" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M112 184 L90 180 M112 191 L92 196 M188 184 L210 180 M188 191 L208 196" stroke="#3B3355" stroke-width="2.5" stroke-linecap="round"/>
+  </g></g>
+    {% else %}
+  <g class="pb-bounce">
+    <path d="M164 214 L132 238" fill="none" stroke="{{ pb_body }}" stroke-width="26" stroke-linecap="round"/>
+    <path class="pb-wave" d="M298 206 L338 168" fill="none" stroke="{{ pb_body }}" stroke-width="26" stroke-linecap="round"/>
+    <path d="M148 244 C140 150 172 86 230 86 C288 86 320 150 312 244 Q312 256 298 256 L162 256 Q148 256 148 244 Z" fill="{{ pb_body }}"/>
+    <circle cx="186" cy="188" r="10" fill="{{ pb_cheek }}" opacity=".55"/>
+    <circle cx="274" cy="188" r="10" fill="{{ pb_cheek }}" opacity=".55"/>
+    <g class="pb-eye"><ellipse cx="200" cy="162" rx="8" ry="11" fill="#3B3355"/><circle cx="203" cy="157" r="3" fill="#fff"/></g><g class="pb-eye"><ellipse cx="260" cy="162" rx="8" ry="11" fill="#3B3355"/><circle cx="263" cy="157" r="3" fill="#fff"/></g>
+    <path d="M222 184 Q230 194 238 184" fill="none" stroke="#3B3355" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  {% endcase %}
+
+  {% unless include.thumb %}
+  <foreignObject x="430" y="30" width="690" height="260">
+    <div class="pb-copy">
+      <div class="pb-h" style="color:{{ pb_tc }}">{{ pb_post.title | escape }}</div>
+      <svg class="pb-squig" width="240" height="24" viewBox="0 0 240 24"><path class="pb-squiggle" d="M4 14 q14 -14 28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0" fill="none" stroke="{{ pb_accent }}" stroke-width="6" stroke-linecap="round"/></svg>
+      <div class="pb-p" style="color:{{ pb_sc }};opacity:{{ pb_so }}">{{ pb_sub | escape }}</div>
+    </div>
+  </foreignObject>
+  {% endunless %}
+</svg>

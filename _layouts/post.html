@@ -6,11 +6,13 @@ layout: default
   <main>
     <article class="post-card">
       
-      {% if page.image %}
-        <div class="post-header-image">
-          <img src="{{ page.image | relative_url }}" alt="{{ page.title }}">
-        </div>
-      {% endif %}
+    <div class="post-header-image">
+    {% if page.image %}
+        <img src="{{ page.image | relative_url }}" alt="{{ page.title }}">
+        {% else %}
+        {% include post-banner.html %}
+        {% endif %}
+    </div>
 
       <div class="post-content-area">
         <header class="post-header">
@@ -36,7 +38,6 @@ layout: default
             </span>
 
             {% if page.categories and page.categories.size > 0 %}
-              <span class="meta-dot">&bull;</span>
               <span class="post-tags-inline">
                 {% for cat in page.categories %}
                   <a href="{{ '/posts.html' | relative_url }}?category={{ cat | url_encode }}" class="tag-pill">{{ cat }}</a>
@@ -79,6 +80,7 @@ layout: default
       </ul>
     </div>
 
+    {% if site.posts.size > 3 %}
     <div class="widget">
       <h3 class="widget-title">Recent Posts</h3>
       <ul class="sidebar-posts">
@@ -90,5 +92,6 @@ layout: default
         {% endfor %}
       </ul>
     </div>
+    {% endif %}
   </aside>
 </div>

@@ -66,7 +66,7 @@
 }
 
 html {
-  font-size: clamp(14px, 12.9px + 0.34vw, 16px); /* scales with screen width; all rem sizes follow */
+  font-size: unquote("clamp(14px, 12.9px + 0.34vw, 16px)"); /* scales with screen width; all rem sizes follow */
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   scroll-padding-top: var(--navbar-offset); /* anchor links land below the fixed navbar */
@@ -79,6 +79,9 @@ body {
   color: var(--text-secondary);
   margin: 0;
   padding-top: var(--navbar-offset); /* the one place that clears the fixed navbar */
+  display: flex;               /* sticky footer: page content grows, footer sits at the bottom */
+  flex-direction: column;
+  min-height: 100vh;
   line-height: 1.7;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
@@ -292,6 +295,12 @@ pre {
       transition: transform 0.35s ease;
     }
 
+    svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
     &:hover img {
       transform: scale(1.05);
     }
@@ -341,6 +350,8 @@ pre {
     -webkit-line-clamp: 3; /* Allows 3 full lines of excerpt */
     -webkit-box-orient: vertical;
     p {
+      font-size: inherit;
+      line-height: inherit;
       margin-bottom: 0;
     }
   }
@@ -414,7 +425,7 @@ pre {
 }
 
 .post-title {
-  font-size: 2.35rem; /* ~38px */
+  font-size: 1.85rem; /* ~30px */
   color: var(--text-primary);
   margin-top: 0;
   margin-bottom: 0.85rem;
@@ -561,15 +572,48 @@ pre {
 }
 
 .post-body {
-  font-size: 1.125rem; /* ~18px reading body */
-  line-height: 1.8;
+  font-size: 1rem; /* ~16px reading body */
+  line-height: 1.75;
   color: var(--text-secondary); 
   p {
-    margin-bottom: 1.75rem; 
+    font-size: inherit;
+    line-height: inherit;
+    margin-bottom: 1.5rem; 
   }
-  h2, h3 {
+  h2, h3, h4 {
     color: var(--text-primary);
-    margin-top: 2.25rem; 
+    margin-top: 2rem; 
+  }
+  h2 {
+    font-size: 1.35rem; /* ~21.6px */
+  }
+  h3 {
+    font-size: 1.15rem; /* ~18.4px */
+  }
+  h4 {
+    font-size: 1.05rem; /* ~16.8px */
+  }
+}
+
+/* Images, code and tables inside posts must never be wider than the card */
+.post-body {
+  img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 1.5rem auto;
+    border-radius: 8px;
+  }
+
+  pre {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
   }
 }
 
@@ -695,6 +739,27 @@ pre {
   color: var(--text-muted);
 }
 
+/* Page content fills the space so the footer is pushed to the bottom */
+.page-content {
+  flex: 1 0 auto;
+  width: 100%;
+}
+
+/* Site footer */
+.site-footer {
+  flex-shrink: 0;
+  margin-top: 3rem;
+  padding: 1.5rem 0 2rem;
+  border-top: 1px solid var(--border-color);
+  font-size: 0.9rem;
+
+  p {
+    margin: 0;
+    font-size: inherit;
+    line-height: 1.8;
+  }
+}
+
 /* Navbar Overrides */
 .navbar-default {
   background-color: var(--bg-nav) !important;
@@ -723,6 +788,13 @@ pre {
     &:hover, &:focus {
       color: var(--link-color) !important;
     }
+  }
+
+  .navbar-nav > .active > a,
+  .navbar-nav > .active > a:hover,
+  .navbar-nav > .active > a:focus {
+    background: transparent !important;
+    color: var(--link-color) !important;
   }
 
   .navbar-toggle {
@@ -986,10 +1058,10 @@ pre {
 
   /* Blog pages */
   .post-title {
-    font-size: 1.8rem;
+    font-size: 1.5rem;
   }
 
   .post-body {
-    line-height: 1.7;
+    line-height: 1.65;
   }
 }
